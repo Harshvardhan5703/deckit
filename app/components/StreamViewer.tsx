@@ -35,7 +35,8 @@ export default function StreamViewer() {
   const handleScroll = useCallback(
     (element: HTMLDivElement) => {
       const { scrollTop, scrollHeight, clientHeight } = element;
-      const isAtBottom = scrollHeight - scrollTop <= clientHeight ;
+     
+      const isAtBottom = scrollHeight - scrollTop <= clientHeight + 5;
 
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);
@@ -48,20 +49,23 @@ export default function StreamViewer() {
       if (isAtBottom && isUserScrolled) {
         scrollTimeoutRef.current = setTimeout(() => {
           dispatch(setUserScrolled(false));
-        }, 2000);
+        }, 1000); 
       }
     },
     [isUserScrolled, dispatch]
   );
 
-  // Auto-scroll effect
+  // Auto-scroll effect 
   useEffect(() => {
-    if (rawPaneRef.current) {
-      scrollToBottom(rawPaneRef.current);
-    }
-    if (previewPaneRef.current) {
-      scrollToBottom(previewPaneRef.current);
-    }
+  
+    requestAnimationFrame(() => {
+      if (rawPaneRef.current) {
+        scrollToBottom(rawPaneRef.current);
+      }
+      if (previewPaneRef.current) {
+        scrollToBottom(previewPaneRef.current);
+      }
+    });
   }, [content, scrollToBottom]);
 
   // Start streaming
@@ -135,54 +139,55 @@ export default function StreamViewer() {
   return (
     <div>
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 flex gap-2">
-  <div
-    className={`flex gap-2 transition-opacity duration-300 ${
-      status === "running" ? "opacity-30" : "opacity-100"
-    }`}
-  >
-    <button
-      className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed font-medium text-sm cursor-pointer transition-colors"
-      onClick={startStream}
-      disabled={status === "running"}
-    >
-      Start Stream
-    </button>
-    <button
-      className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed font-medium text-sm transition-colors"
-      onClick={stopStream}
-      disabled={status === "idle"}
-    >
-      Stop Stream
-    </button>
-    <button
-      className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 cursor-pointer font-medium text-sm transition-colors"
-      onClick={resetContent}
-    >
-      Reset
-    </button>
-  </div>
+        <div
+          className={`flex gap-2 transition-opacity duration-300 ${
+            status === "running" ? "opacity-30" : "opacity-100"
+          }`}
+        >
+          <button
+            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed font-medium text-sm cursor-pointer transition-colors"
+            onClick={startStream}
+            disabled={status === "running"}
+          >
+            Start Stream
+          </button>
+          <button
+            className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed font-medium text-sm transition-colors"
+            onClick={stopStream}
+            disabled={status === "idle"}
+          >
+            Stop Stream
+          </button>
+          <button
+            className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 cursor-pointer font-medium text-sm transition-colors"
+            onClick={resetContent}
+          >
+            Reset
+          </button>
+        </div>
 
-  {/* Status badge stays fully opaque */}
-  <div
-    className={`px-2 py-2 rounded text-center align-middle text-xs font-medium ${
-      status === "idle"
-        ? "bg-gray-200 text-gray-700"
-        : status === "running"
-        ? "bg-green-100 text-green-800"
-        : status === "complete"
-        ? "bg-blue-100 text-blue-800"
-        : "bg-red-100 text-red-800"
-    }`}
-  >
-    {status.charAt(0).toUpperCase() + status.slice(1)}
-  </div>
-</div>
+       
+        <div
+          className={`px-2 py-2 rounded text-center align-middle text-xs font-medium ${
+            status === "idle"
+              ? "bg-gray-200 text-gray-700"
+              : status === "running"
+              ? "bg-green-100 text-green-800"
+              : status === "complete"
+              ? "bg-blue-100 text-blue-800"
+              : "bg-red-100 text-red-800"
+          }`}
+        >
+          {status.charAt(0).toUpperCase() + status.slice(1)}
+        </div>
+      </div>
+      
       <div className="flex h-screen gap-0.5">
         <div className="flex-1 flex flex-col bg-white rounded shadow-sm">
           <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 font-semibold text-sm text-gray-700 rounded-t">
             Raw Stream (Markdown)
             {isUserScrolled && (
-              <span className="text-gray-500 ml-2">📍 Scroll locked</span>
+              <span className="text-gray-500 ml-2"> Scroll locked</span>
             )}
           </div>
           <div
@@ -200,7 +205,7 @@ export default function StreamViewer() {
           <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 font-semibold text-sm text-gray-700 rounded-t">
             Live Preview (HTML)
             {isUserScrolled && (
-              <span className="text-gray-500 ml-2">📍 Scroll locked</span>
+              <span className="text-gray-500 ml-2"> Scroll locked</span>
             )}
           </div>
           <div
